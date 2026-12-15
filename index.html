@@ -29,17 +29,96 @@
         .card {
             transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
         }
-        .card:hover {
+        /* Tailwind transform 기본값 (hover:scale-105, rotate-45가 동작하도록) */
+        *,::before,::after{--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1}
+        .-z-10{z-index:-10}
+        /* 장식 도형: 화면 밖으로 나간 부분을 잘라 휴대폰에서 옆으로 밀리지 않게 */
+        .deco {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+        /* 마우스가 있는 기기에서만 hover 들림 (터치 기기에서 눌린 채 남지 않게) */
+        @media (hover: hover) {
+            .card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            }
+        }
+        /* 키보드로 고를 때도 같은 들림 */
+        .card:focus-within {
             transform: translateY(-8px);
             box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        /* 키보드 포커스 표시 */
+        a:focus-visible {
+            outline: 3px solid #1c1917;
+            outline-offset: 3px;
+        }
+        /* 카드 한 줄 설명 */
+        .desc {
+            font-size: 1rem;
+            line-height: 1.5rem;
+            margin-bottom: .5rem;
+            word-break: keep-all;
+        }
+        .cost {
+            display: block;
+            font-size: .875rem;
+            line-height: 1.25rem;
+            font-weight: 400;
+        }
+        /* 처음 오셨나요? 이용 안내 */
+        .guide {
+            max-width: 48rem;
+            margin: 0 auto 4rem;
+            padding: 1.25rem 1.5rem;
+            background-color: #fff;
+            border: 2px dashed #fcd34d;
+            border-radius: 1.5rem;
+            word-break: keep-all;
+        }
+        .guide h2 {
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+            font-weight: 700;
+            color: #292524;
+            margin-bottom: .5rem;
+        }
+        .guide ul {
+            list-style: disc;
+            padding-left: 1.25rem;
+        }
+        .guide li {
+            line-height: 1.625;
+            margin-top: .25rem;
+        }
+        /* 동작 줄이기 설정을 켠 사람에게는 움직임 끄기 */
+        @media (prefers-reduced-motion: reduce) {
+            .animate-pulse {
+                animation: none;
+            }
+            .card,
+            .card * {
+                transition: none;
+            }
+            .card:hover,
+            .card:focus-within,
+            .hover\:scale-105:hover {
+                transform: none;
+            }
         }
     </style>
 </head>
 <body class="bg-[#FFFBF5] text-stone-700">
     <!-- Decorative Shapes -->
-    <div class="absolute top-[-5%] left-[-5%] w-72 h-72 bg-amber-100 rounded-full opacity-50 -z-10 animate-pulse"></div>
-    <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-rose-100 rounded-full opacity-50 -z-10 animate-pulse delay-75"></div>
-    <div class="absolute top-[20%] right-[5%] w-48 h-48 bg-sky-100 rounded-2xl opacity-60 -z-10 transform rotate-45 animate-pulse delay-150"></div>
+    <div aria-hidden="true" class="deco">
+        <div class="absolute top-[-5%] left-[-5%] w-72 h-72 bg-amber-100 rounded-full opacity-50 -z-10 animate-pulse"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-rose-100 rounded-full opacity-50 -z-10 animate-pulse delay-75"></div>
+        <div class="absolute top-[20%] right-[5%] w-48 h-48 bg-sky-100 rounded-2xl opacity-60 -z-10 transform rotate-45 animate-pulse delay-150"></div>
+    </div>
 
     <div class="container mx-auto px-4 py-12 md:py-20 relative">
         
@@ -53,18 +132,30 @@
             <p class="mt-4 text-lg md:text-xl text-stone-500">다양한 AI 웹앱을 체험하고 즐겨보세요!</p>
         </header>
 
+        <!-- Visitor Guide -->
+        <section class="guide" aria-labelledby="guide-title">
+            <h2 id="guide-title"><span aria-hidden="true">👋</span> 처음 오셨나요? 이용 안내</h2>
+            <ul>
+                <li>버튼을 누르면 앱이 <strong>새 탭</strong>에서 열려요. 체험이 끝나면 그 탭을 닫아 주세요.</li>
+                <li>사진 앱 4가지는 <strong>구글 제미나이 API 키</strong>가 있어야 해요. 부스에서는 운영자가 미리 준비해 드려요. 직접 해 보고 싶다면 Google AI Studio에서 API 키를 만들 수 있어요. 사진을 만들 때마다 API 비용이 들어요<span class="whitespace-nowrap">(한 장당 약 55원)</span>.</li>
+                <li>여럿이 함께 쓰는 PC라면, 체험이 끝난 뒤 입력한 API 키를 꼭 지워 주세요.</li>
+                <li>웹캠 게임은 웹캠이 있는 PC에서 할 수 있어요. 카메라 권한을 물으면 '허용'을 눌러 주세요. 휴대폰으로 오셨다면 사진 앱부터 체험해 보세요!</li>
+            </ul>
+        </section>
+
         <main>
             <!-- Nano Banana Model Series Section -->
             <section class="mb-20">
-                <h2 class="text-4xl md:text-5xl font-bold text-center mb-10 text-orange-500">🍌 구글 나노 바나나 모델 시리즈</h2>
+                <h2 class="text-4xl md:text-5xl font-bold text-center mb-10 text-orange-500"><span aria-hidden="true">🍌</span> 구글 나노 바나나 모델 시리즈</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     <!-- App 1 -->
                     <div class="card bg-white rounded-3xl shadow-lg overflow-hidden">
                         <div class="p-6 flex flex-col h-full text-center">
                             <h3 class="text-2xl font-bold mb-2 text-rose-500 whitespace-nowrap">AI 그림체 변환</h3>
-                            <p class="text-base font-semibold mb-4 text-stone-500">구글 제미나이 API 필요</p>
+                            <p class="desc text-stone-700">사진을 여러 가지 그림체로 바꿔 봐요</p>
+                            <p class="text-base font-semibold mb-4 text-stone-500">구글 제미나이 API 필요<span class="cost">(한 장당 약 55원)</span></p>
                             <div class="mt-auto">
-                                <a href="https://ai-style-transfer-studio.netlify.app/" target="_blank" rel="noopener noreferrer" class="block w-full bg-rose-200 hover:bg-rose-300 text-rose-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">체험하기!</a>
+                                <a href="https://ai-style-transfer-studio.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="AI 그림체 변환 체험하기 (새 탭에서 열림)" class="block w-full bg-rose-200 hover:bg-rose-300 text-rose-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">체험하기! <span aria-hidden="true">↗</span></a>
                             </div>
                         </div>
                     </div>
@@ -72,9 +163,10 @@
                     <div class="card bg-white rounded-3xl shadow-lg overflow-hidden">
                         <div class="p-6 flex flex-col h-full text-center">
                             <h3 class="text-2xl font-bold mb-2 text-amber-500 whitespace-nowrap">AI 증명사진</h3>
-                            <p class="text-base font-semibold mb-4 text-stone-500">구글 제미나이 API 필요</p>
+                            <p class="desc text-stone-700">AI로 나만의 증명사진을 만들어 봐요</p>
+                            <p class="text-base font-semibold mb-4 text-stone-500">구글 제미나이 API 필요<span class="cost">(한 장당 약 55원)</span></p>
                             <div class="mt-auto">
-                                <a href="https://ai-id-photo-studio.netlify.app/" target="_blank" rel="noopener noreferrer" class="block w-full bg-amber-200 hover:bg-amber-300 text-amber-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">체험하기!</a>
+                                <a href="https://ai-id-photo-studio.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="AI 증명사진 체험하기 (새 탭에서 열림)" class="block w-full bg-amber-200 hover:bg-amber-300 text-amber-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">체험하기! <span aria-hidden="true">↗</span></a>
                             </div>
                         </div>
                     </div>
@@ -82,9 +174,10 @@
                     <div class="card bg-white rounded-3xl shadow-lg overflow-hidden">
                         <div class="p-6 flex flex-col h-full text-center">
                             <h3 class="text-2xl font-bold mb-2 text-emerald-500 whitespace-nowrap">미래 모습 사진관</h3>
-                            <p class="text-base font-semibold mb-4 text-stone-500">구글 제미나이 API 필요</p>
+                            <p class="desc text-stone-700">어릴 적 사진으로 미래 모습을 만나 봐요</p>
+                            <p class="text-base font-semibold mb-4 text-stone-500">구글 제미나이 API 필요<span class="cost">(한 장당 약 55원)</span></p>
                             <div class="mt-auto">
-                                <a href="https://life-panorama.netlify.app/" target="_blank" rel="noopener noreferrer" class="block w-full bg-emerald-200 hover:bg-emerald-300 text-emerald-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">체험하기!</a>
+                                <a href="https://life-panorama.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="미래 모습 사진관 체험하기 (새 탭에서 열림)" class="block w-full bg-emerald-200 hover:bg-emerald-300 text-emerald-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">체험하기! <span aria-hidden="true">↗</span></a>
                             </div>
                         </div>
                     </div>
@@ -92,9 +185,10 @@
                     <div class="card bg-white rounded-3xl shadow-lg overflow-hidden">
                         <div class="p-6 flex flex-col h-full text-center">
                             <h3 class="text-2xl font-bold mb-2 text-sky-500 whitespace-nowrap">시간 여행 사진관</h3>
-                            <p class="text-base font-semibold mb-4 text-stone-500">구글 제미나이 API 필요</p>
+                            <p class="desc text-stone-700">추억 사진관에서 시간 여행을 떠나요</p>
+                            <p class="text-base font-semibold mb-4 text-stone-500">구글 제미나이 API 필요<span class="cost">(한 장당 약 55원)</span></p>
                             <div class="mt-auto">
-                                <a href="https://nostalgia-photo-studio.netlify.app" target="_blank" rel="noopener noreferrer" class="block w-full bg-sky-200 hover:bg-sky-300 text-sky-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">체험하기!</a>
+                                <a href="https://nostalgia-photo-studio.netlify.app" target="_blank" rel="noopener noreferrer" aria-label="시간 여행 사진관 체험하기 (새 탭에서 열림)" class="block w-full bg-sky-200 hover:bg-sky-300 text-sky-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">체험하기! <span aria-hidden="true">↗</span></a>
                             </div>
                         </div>
                     </div>
@@ -103,25 +197,27 @@
 
             <!-- Webcam Games Section -->
             <section>
-                <h2 class="text-4xl md:text-5xl font-bold text-center mb-10 text-cyan-600">🎮 웹캠으로 즐기는 게임</h2>
+                <h2 class="text-4xl md:text-5xl font-bold text-center mb-10 text-cyan-600"><span aria-hidden="true">🎮</span> 웹캠으로 즐기는 게임</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-4xl mx-auto">
                     <!-- App 5 -->
                     <div class="card bg-white rounded-3xl shadow-lg overflow-hidden">
                         <div class="p-6 flex flex-col h-full text-center">
-                            <h3 class="text-2xl font-bold mb-2 text-violet-500">✌️ 알콩달콩 가위바위보</h3>
+                            <h3 class="text-2xl font-bold mb-2 text-violet-500"><span aria-hidden="true">✌️</span> 알콩달콩 가위바위보</h3>
+                            <p class="desc text-stone-700">둘이서 함께 즐기는 손 인식 가위바위보 게임</p>
                             <p class="text-base font-semibold mb-4 text-stone-500">무료 (웹캠, PC 필요)</p>
                              <div class="mt-auto">
-                                <a href="https://hand-tracking-rps-game.netlify.app/" target="_blank" rel="noopener noreferrer" class="block w-full bg-violet-200 hover:bg-violet-300 text-violet-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">플레이!</a>
+                                <a href="https://hand-tracking-rps-game.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="알콩달콩 가위바위보 플레이 (새 탭에서 열림)" class="block w-full bg-violet-200 hover:bg-violet-300 text-violet-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">플레이! <span aria-hidden="true">↗</span></a>
                             </div>
                         </div>
                     </div>
                     <!-- App 6 -->
                     <div class="card bg-white rounded-3xl shadow-lg overflow-hidden">
                         <div class="p-6 flex flex-col h-full text-center">
-                            <h3 class="text-2xl font-bold mb-2 text-indigo-500">👁️ 마이너리티 리포트</h3>
+                            <h3 class="text-2xl font-bold mb-2 text-indigo-500"><span aria-hidden="true">👁️</span> 마이너리티 리포트</h3>
+                            <p class="desc text-stone-700">웹캠이 내 움직임을 알아보는 체험형 게임</p>
                             <p class="text-base font-semibold mb-4 text-stone-500">무료 (웹캠, PC 필요)</p>
                             <div class="mt-auto">
-                                <a href="https://minority-report.netlify.app/" target="_blank" rel="noopener noreferrer" class="block w-full bg-indigo-200 hover:bg-indigo-300 text-indigo-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">플레이!</a>
+                                <a href="https://minority-report.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="마이너리티 리포트 플레이 (새 탭에서 열림)" class="block w-full bg-indigo-200 hover:bg-indigo-300 text-indigo-800 font-bold text-lg py-3 px-4 rounded-xl shadow-md text-center transition-all duration-300 ease-in-out hover:scale-105">플레이! <span aria-hidden="true">↗</span></a>
                             </div>
                         </div>
                     </div>
@@ -131,7 +227,7 @@
 
         <!-- Footer Section -->
         <footer class="text-center mt-20 pt-8 border-t border-gray-200 text-stone-500">
-            <p class="text-lg font-bold">Made by <a href="https://litt.ly/dot_connector" target="_blank" rel="noopener noreferrer" class="hover:underline text-amber-700">김진관 (닷커넥터)</a></p>
+            <p class="text-lg font-bold">Made by <a href="https://litt.ly/dot_connector" target="_blank" rel="noopener noreferrer" aria-label="김진관 (닷커넥터) (새 탭에서 열림)" class="hover:underline text-amber-700">김진관 (닷커넥터) <span aria-hidden="true">↗</span></a></p>
             <p class="mt-1 text-base">배움, 나눔, 성장을 추구하는 연결주의자</p>
         </footer>
     </div>
